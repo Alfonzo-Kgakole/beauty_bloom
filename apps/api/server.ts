@@ -1,3 +1,4 @@
+import "./config/env.js"
 import express from "express"
 
 const app = express()
@@ -9,7 +10,7 @@ app.get("/api/health", (_req: express.Request, res:express.Response) => {
 })
 
 app.listen(PORT, () => {
-    console.log(`server is running on PORT ${PORT}`)
+    console.log(`server is running in ${process.env.NODE_ENV} mode on port ${PORT}`)
 })
 
 
