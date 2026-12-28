@@ -6,7 +6,8 @@
   "main": "dist/server.ts",
   "scripts": {
     "dev": "nodemon -e ts --ignore dist/ --exec tsx server.ts",
-    "check-types": "node ../../node_modules/typescript-native/bin/tsc --noEmit"
+    "check-types": "node ../../node_modules/typescript-native/bin/tsc --noEmit",
+    "lint": "eslint"
   },
   "dependencies": {
     "express": "^5.3.0"
@@ -14,7 +15,11 @@
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/node": "^24.19.5",
+    "@eslint/js": "10.0.1",
     "tsx": "^4.23.16",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "typescript-eslint": "8.77.0"
   }
 }
