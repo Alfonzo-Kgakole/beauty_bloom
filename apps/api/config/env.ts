@@ -39,6 +39,10 @@ if(productionEnvPath) {
     dotenv.config({quiet: true})
 }
 
+if(process.env.NODE_ENV === "production" && (process.env.INTERNAL_API_KEY ?? "").trim().length < 16) {
+    console.warn("[env INTERNAL_API_KEY is not set (or shorter then 16 characters). Set the same value on the API" + "the storefront and the dashboard, or every visitor behind a front server shares onee rate limit")
+}
+
 export const env = {
     nodeEnv: process.env.NODE_ENV ?? "development",
     isDevelopment: process.env.NODE_ENV ?? "development",
