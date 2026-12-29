@@ -2,12 +2,20 @@ import "./config/env.js"
 import express from "express"
 import { API_FEATURE, API_VERSION } from "./config/feature.js"
 import { errorHandler, notFoundHandler } from "./middleware/errorMiddleware.js"
+import { timingMiddleware } from "./middleware/timingMiddleware.js"
+import { requetId } from "./middleware/requestIdMiddleware.js"
 
 const app = express()
 
 // middleare
 app.use(express.json({limit: "2mb"}))
 app.use(express.urlencoded({limit: "2mb", extended: true}))
+
+//one id per request - echoed as X-request-id and in the error evelope
+app.use(requetId)
+
+//Server timing on every responses: db s app time and the query count
+app.use("/api", timingMiddleware)
 
 app.get("/api/health", (_req: express.Request, res: express.Response) => {
     res.status(200).json({
