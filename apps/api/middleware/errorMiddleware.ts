@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import { API_FEATURE, API_VERSION } from "../config/feature.js";
+import { requestIdOf } from "./requestIdMiddleware.js";
 
 type CustomError = Error & {
   status?: number;
@@ -46,29 +47,36 @@ export function errorHandler(
     code = "rate_limited";
   }
 
-  if(statusCode === 500) {
-    console.log(`[api] ${req.method} ${req.originalUrl} -> ${statusCode}`, err)
-  };
+  const requestId = requestIdOf(res);
 
-  if(res.headersSent) return
+  if (statusCode === 500) {
+    console.log(`[api] ${req.method} ${req.originalUrl} -> ${statusCode}`, err);
+  }
+  if (statusCode === 500 && process.env.NODE_ENV === "production") {
+    message: `Something went wrong on our side. The team has been notified - qoute request ${requestId}`;
+  }
+
+  if (res.headersSent) return;
   res.status(statusCode).json({
     success: false,
     code,
     message,
     path: req.originalUrl,
-    ...(hint ? {hint} : {}),
-    //only in development 
-    ...(process.env.NODE_ENV === "development" ? {stack: err.stack}: {})
-  })
+    ...(requestId ? {requestId} : {}),
+    ...(hint ? { hint } : {}),
+    //only in development
+    ...(process.env.NODE_ENV === "development" ? { stack: err.stack } : {}),
+  });
 }
 
 export function notFoundHandler(req: Request, res: Response) {
-    res.status(404).json({
-        success: false,
-        code: "not_found",
-        message: `No route for ${req.method} ${req.originalUrl}`,
-        hint: `This API is build ${API_VERSION}. If a client expects a route this build odes not serve, restart the API after pulling`,
-        version: API_VERSION,
-        features: API_FEATURE
-    })
+  res.status(404).json({
+    success: false,
+    code: "not_found",
+    message: `No route for ${req.method} ${req.originalUrl}`,
+    requestId: requestIdOf(res),
+    hint: `This API is build ${API_VERSION}. If a client expects a route this build odes not serve, restart the API after pulling`,
+    version: API_VERSION,
+    features: API_FEATURE,
+  });
 }
